@@ -117,6 +117,11 @@ header,main,nav{position:relative;z-index:1}
 #ring circle{stroke:#1f82bd}
 .sosw{margin:14px 0 0}
 nav button{font-weight:600;letter-spacing:.2px}
+.fl{font-weight:600;font-size:15px}.fl.ok{color:#14804f}.fl.mid{color:#a86400}.fl.hi{color:var(--sos)}
+.back{margin-bottom:6px;min-height:44px;padding:8px 14px}
+details.card summary{font-weight:700;cursor:pointer;min-height:36px}details.card ol,details.card p{margin:8px 0 0;padding-left:1.2em}details.card p{padding:0}
+.orb{width:84px;height:84px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:40px;background:radial-gradient(circle at 35% 28%,#f2fcff,#98dcf6 35%,#4db4ea 75%,#2b88cb);box-shadow:0 0 40px rgba(90,190,240,.6)}
+.numl a{display:flex;justify-content:space-between;text-decoration:none;color:var(--ink);padding:14px 4px;border-bottom:1px solid var(--line);font-weight:600}.numl b{color:var(--pri)}
 </style>
 </head>
 <body>
@@ -169,9 +174,9 @@ nav button{font-weight:600;letter-spacing:.2px}
   <div class="card"><div class="mut">ข้อมูลที่ส่งให้ทีมแพทย์ฉุกเฉิน</div>
     <div id="p1"></div>
     <div class="mut" id="p2"></div></div>
-  <div class="card"><div class="mut" style="margin-bottom:8px">สัญญาณชีพล่าสุด</div>
-    <div class="vit"><div>ความดัน<b>120/80</b>mmHg</div><div>ชีพจร<b>72</b>ครั้ง/นาที</div></div></div>
-  <div class="card"><div class="mut">ยาที่ใช้</div><div>ไลซิโนพริล วันละครั้ง</div><div>เมทฟอร์มิน หลังอาหารเช้า-เย็น</div></div>
+  <div class="card"><div class="mut" style="margin-bottom:8px">บันทึกสัญญาณชีพ (กรอกเอง)</div>
+    <div class="vit"><div>ความดัน<b id="v1">-</b>mmHg</div><div>ชีพจร<b id="v2">-</b>ครั้ง/นาที</div></div></div>
+  <div class="card"><div class="mut">โรคประจำตัว</div><div id="dz"></div></div><div class="card"><div class="mut">ยาที่ใช้</div><div id="md"></div></div><div class="card"><div class="mut">ประวัติผ่าตัด / หมายเหตุ</div><div id="sg"></div></div><button class="full" id="ed" style="margin-bottom:12px">✏️ แก้ไขประวัติสุขภาพ</button>
   <div class="card"><div class="mut">นัดหมายที่จะถึง</div><div id="upc">พญ.เอมิลี่ หวัง · 12 ม.ค.</div></div>
   <button class="full" data-go="tele">📹 ปรึกษาแพทย์ทางไกล</button>
   <button class="ghost full" id="lo" style="margin-top:10px">ออกจากระบบ</button>
@@ -183,13 +188,37 @@ nav button{font-weight:600;letter-spacing:.2px}
   <div class="ctrl"><button class="ghost" id="mute">🎤 ปิดเสียง</button><button class="ghost" id="cam">🎥 ปิดกล้อง</button></div>
   <button class="full" id="call" style="margin-top:10px">เริ่มการโทร</button>
 </section>
+<section id="more"><h2>เครื่องมือสุขภาพ</h2><div class="tiles">
+<button class="tile" data-go="meds"><i>💊</i>ยาและการเตือน</button><button class="tile" data-go="log"><i>📈</i>บันทึกสุขภาพ</button>
+<button class="tile" data-go="aid"><i>⛑️</i>ปฐมพยาบาล</button><button class="tile" data-go="bmi"><i>⚖️</i>คำนวณ BMI</button>
+<button class="tile" data-go="nums"><i>☎️</i>เบอร์ฉุกเฉิน</button><button class="tile" data-go="tele"><i>📹</i>ปรึกษาแพทย์</button></div></section>
+
+<section id="meds"><button class="ghost back" data-go="more">← เครื่องมือ</button><h2>ยาและการเตือน</h2><div id="ml"></div>
+<div class="card"><div class="mut">เพิ่มยา</div><div class="rb"><label>ชื่อยา / ขนาด<input id="mn"></label><label>เวลา<input id="mt" type="time" value="08:00"></label></div><button class="full" id="ma">+ เพิ่มยา</button></div>
+<div class="mut">แอปจะเตือนเมื่อเปิดหน้าจอค้างไว้ (เว็บยังเตือนตอนปิดแอปไม่ได้)</div></section>
+
+<section id="log"><button class="ghost back" data-go="more">← เครื่องมือ</button><h2>บันทึกสุขภาพ</h2><div id="lgl"></div>
+<div class="card"><div class="rb"><label>ประเภท<select id="lk"><option value="bp">ความดัน (บน/ล่าง)</option><option value="hr">ชีพจร</option><option value="gl">น้ำตาลในเลือด</option><option value="wt">น้ำหนัก</option></select></label><label>ค่า (เช่น 120/80)<input id="lv" inputmode="decimal"></label></div><div class="err" id="le"></div><button class="full" id="la">บันทึกค่า</button></div>
+<div class="mut">เกณฑ์ทั่วไป ไม่ใช่การวินิจฉัย หากผิดปกติควรปรึกษาแพทย์</div></section>
+
+<section id="aid"><button class="ghost back" data-go="more">← เครื่องมือ</button><h2>ปฐมพยาบาลเบื้องต้น</h2>
+<details class="card"><summary>💔 หัวใจหยุดเต้น (ไม่ตอบสนอง ไม่หายใจ)</summary><ol><li>โทร 1669 ทันที</li><li>วางส้นมือกลางหน้าอก กดแรงและเร็ว ลึกประมาณ 5-6 ซม. จังหวะ 100-120 ครั้ง/นาที ปล่อยให้อกคืนตัวสุด</li><li>ถ้ามีเครื่อง AED ให้ใช้ตามเสียงคำแนะนำ</li><li>ทำต่อจนทีมกู้ชีพมาถึง</li></ol></details>
+<details class="card"><summary>🧠 สัญญาณโรคหลอดเลือดสมอง (FAST)</summary><ol><li>หน้าเบี้ยว ปากเห็บ</li><li>แขนหรือขาอ่อนแรง ยกไม่ขึ้น</li><li>พูดไม่ชัด พูดไม่ออก หรือฟังไม่เข้าใจ</li><li>รีบโทร 1669 ทันที จดเวลาที่เริ่มอาการ ห้ามให้กินอาหารหรือยา</li></ol></details>
+<details class="card"><summary>😮‍💨 สำลัก อาหารติดคอ</summary><ol><li>ถ้าไอแรงได้ ให้ไอต่อ</li><li>ถ้าพูดไม่ได้ ไอไม่ออก โทร 1669</li><li>ตบหลังระหว่างสะบัก 5 ครั้ง สลับกับกดกระตุกท้อง 5 ครั้ง</li><li>ถ้าหมดสติ เริ่มกดหัวใจ (CPR)</li></ol></details>
+<details class="card"><summary>🩸 เลือดออก</summary><ol><li>ใช้ผ้าสะอาดกดแผลแน่นตรงๆ</li><li>ยกส่วนที่เลือดออกให้สูง</li><li>ถ้าผ้าชุ่ม ให้ซ้อนผ้าเพิ่ม อย่าเปิดผ้าเดิมออก</li><li>ถ้าเลือดไม่หยุด โทร 1669</li></ol></details>
+<details class="card"><summary>🔥 แผลไหม้ น้ำร้อนลวก</summary><ol><li>ล้างด้วยน้ำสะอาดไหลผ่านประมาณ 10-20 นาที</li><li>ถอดแหวนหรือเสื้อผ้าที่ไม่ติดแผล</li><li>ห้ามใช้ยาสีฟัน น้ำปลา หรือน้ำแข็ง</li><li>ปิดด้วยผ้าสะอาด แผลใหญ่ ลึก หรือใกล้หน้ามือ ไปโรงพยาบาล</li></ol></details>
+<details class="card"><summary>🤕 ล้ม สงสัยกระดูกหัก</summary><p>อย่าเพิ่งขยับผู้ป่วย โดยเฉพาะหากบาดเจ็บที่ศีรษะ คอ หลัง หรือปวดมาก ให้โทร 1669 และคอยปลอบให้สงบ คลุมผ้าให้อบอุ่น</p></details></section>
+
+<section id="bmi"><button class="ghost back" data-go="more">← เครื่องมือ</button><h2>คำนวณ BMI</h2><div class="card"><div class="rb"><label>ส่วนสูง (ซม.)<input id="bh" type="number" inputmode="decimal"></label><label>น้ำหนัก (กก.)<input id="bw" type="number" inputmode="decimal"></label></div><button class="full" id="bc">คำนวณ</button><div id="br" style="text-align:center;margin-top:12px"></div></div></section>
+
+<section id="nums"><button class="ghost back" data-go="more">← เครื่องมือ</button><h2>เบอร์ฉุกเฉิน</h2><div class="card numl"><a href="tel:1669" target="_top">แพทย์ฉุกเฉิน <b>1669</b></a><a href="tel:191" target="_top">ตำรวจ <b>191</b></a><a href="tel:199" target="_top">ดับเพลิง <b>199</b></a><a href="tel:1323" target="_top">สายด่วนสุขภาพจิต <b>1323</b></a><a href="tel:1330" target="_top" style="border:0">สปสช. (สิทธิรักษา) <b>1330</b></a></div></section>
 </main>
 <nav>
   <button class="on" data-go="home"><i>🏠</i>หน้าหลัก</button>
   <button data-go="doc"><i>🩺</i>อาการ</button>
   <button data-go="appt"><i>📅</i>นัดหมาย</button>
   <button data-go="phr"><i>📋</i>สุขภาพ</button>
-  <button data-go="tele"><i>📹</i>แพทย์</button>
+  <button data-go="more"><i>🧰</i>เครื่องมือ</button>
 </nav>
 </div>
 
@@ -198,7 +227,7 @@ nav button{font-weight:600;letter-spacing:.2px}
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-function go(id){$$('section').forEach(s=>s.classList.toggle('on',s.id===id));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));$('main').scrollTop=0}
+function go(id){$$('section').forEach(s=>s.classList.toggle('on',s.id===id));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===(['meds','log','aid','bmi','nums'].includes(id)?'more':id)));$('main').scrollTop=0}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 
 /* พื้นที่เสี่ยง: เตือนตาม flowchart */
@@ -222,8 +251,8 @@ sos.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')emergency('�
 function ov(h){$('#ovb').innerHTML=h;$('#ov').classList.add('on')}
 function close(){$('#ov').classList.remove('on')}
 function emergency(why){
- const P=prof()||{};const sms=()=>{const go=l=>{location.href='sms:'+(P.cp||'')+'?&body='+encodeURIComponent('ฉุกเฉิน! '+(P.n||'')+' ต้องการความช่วยเหลือ ('+why+')'+(l?' ตำแหน่ง: https://maps.google.com/?q='+l:''))};if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>go(p.coords.latitude+','+p.coords.longitude),()=>go(''),{timeout:5000});else go('')};
- ov('<h3>🚑 เหตุฉุกเฉิน</h3><div class="mut">สาเหตุ: '+why+'</div><a class="callbtn" href="tel:1669" target="_top">📞 โทร 1669 ตอนนี้</a><button class="full" id="sm" style="margin:10px 0">💬 ส่ง SMS แจ้งผู้ติดต่อพร้อมตำแหน่ง</button><ul class="log"><li>ข้อมูลที่แจ้งเจ้าหน้าที่ได้: '+(P.n||'-')+' · เลือด '+(P.b||'-')+' · แพ้ยา '+(P.al||'ไม่มี')+'</li></ul><button class="ghost full" id="done">ปิด</button>');$('#sm').onclick=sms;
+ const P=prof()||{};const sms=()=>{const go=l=>{location.href='sms:'+(P.cp||'')+'?&body='+encodeURIComponent('ฉุกเฉิน! '+(P.n||'')+' ต้องการความช่วยเหลือ ('+why+') โรคประจำตัว: '+((P.dz||[]).join(',')||'-')+' แพ้ยา: '+(P.al||'-')+(l?' ตำแหน่ง: https://maps.google.com/?q='+l:''))};if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>go(p.coords.latitude+','+p.coords.longitude),()=>go(''),{timeout:5000});else go('')};
+ ov('<h3>🚑 เหตุฉุกเฉิน</h3><div class="mut">สาเหตุ: '+why+'</div><a class="callbtn" href="tel:1669" target="_top">📞 โทร 1669 ตอนนี้</a><button class="full" id="sm" style="margin:10px 0">💬 ส่ง SMS แจ้งผู้ติดต่อพร้อมตำแหน่ง</button><ul class="log"><li>ข้อมูลที่แจ้งเจ้าหน้าที่ได้: '+(P.n||'-')+' · เลือด '+(P.b||'-')+' · แพ้ยา '+(P.al||'ไม่มี')+'</li><li>โรคประจำตัว: '+E((P.dz||[]).concat(P.dx||[]).join(', ')||'-')+'</li><li>ยาที่ใช้: '+E(P.md||'-')+'</li></ul><button class="ghost full" id="done">ปิด</button>');$('#sm').onclick=sms;
  const iv=0;
  $('#done').onclick=()=>{clearInterval(iv);close()}}
 
@@ -267,12 +296,12 @@ const F=(i,l,t)=>'<label>'+l+'<input id="'+i+'" type="'+t+'"'+(i==='pin'?' input
 const CALL='<a class="callbtn" href="tel:1669" target="_top">📞 โทร 1669 (ฉุกเฉิน)</a>';
 function enter(p){$('#reg').classList.remove('on');$('#hi').textContent='สวัสดี '+p.n;$('#p1').textContent=p.n+' · อายุ '+p.a+' ปี · เลือด '+p.b;$('#p2').textContent='แพ้ยา: '+(p.al||'ไม่มี')+' · ผู้ติดต่อ: '+p.cn+' ('+p.cp+')'}
 function gate(){const p=prof(),r=$('#reg');r.classList.add('on');
- if(!p){r.innerHTML='<div class="rb"><h2>ลงทะเบียน SOS Call</h2><div class="mut" style="margin-bottom:8px">ข้อมูลนี้ใช้แจ้งเจ้าหน้าที่และญาติเมื่อเกิดเหตุ</div>'+F('n','ชื่อ-นามสกุล','text')+F('a','อายุ','number')+'<label>กรุ๊ปเลือด<select id="b"><option>A</option><option>B</option><option>O</option><option>AB</option><option>ไม่ทราบ</option></select></label>'+F('al','แพ้ยา (ถ้าไม่มี เว้นว่างไว้)','text')+F('cn','ชื่อผู้ติดต่อฉุกเฉิน','text')+F('cp','เบอร์ผู้ติดต่อฉุกเฉิน','tel')+F('pin','ตั้ง PIN 4 หลัก','password')+'<div id="er" class="err"></div><button class="full" id="rg">ลงทะเบียน</button>'+CALL+'</div>';
+ if(!p){r.innerHTML='<div class="rb"><div style="text-align:center;margin:6px 0 16px"><div class="orb">🚑</div><div style="font-size:32px;font-weight:800;color:var(--pri)">SOS Call</div><div class="mut">ผู้ช่วยฉุกเฉินสำหรับผู้สูงอายุที่อยู่คนเดียว</div></div><div class="card" style="line-height:1.9">🆘 เรียกรถพยาบาล 1669 ได้ในปุ่มเดียว<br>📍 ส่งตำแหน่งและประวัติแพ้ยาให้เจ้าหน้าที่และญาติ<br>💊 เตือนกินยา บันทึกความดัน น้ำตาล<br>⛑️ คู่มือปฐมพยาบาลและเบอร์ฉุกเฉิน</div><h2>สร้างบัญชี</h2><div class="mut" style="margin-bottom:8px">ข้อมูลนี้ใช้แจ้งเจ้าหน้าที่และญาติเมื่อเกิดเหตุ</div>'+F('n','ชื่อ-นามสกุล','text')+F('a','อายุ','number')+'<label>กรุ๊ปเลือด<select id="b"><option>A</option><option>B</option><option>O</option><option>AB</option><option>ไม่ทราบ</option></select></label>'+F('al','แพ้ยา (ถ้าไม่มี เว้นว่างไว้)','text')+F('cn','ชื่อผู้ติดต่อฉุกเฉิน','text')+F('cp','เบอร์ผู้ติดต่อฉุกเฉิน','tel')+F('pin','ตั้ง PIN 4 หลัก','password')+'<div id="er" class="err"></div><button class="full" id="rg">ลงทะเบียน</button>'+CALL+'</div>';
   $('#rg').onclick=async()=>{const v=i=>$('#'+i).value.trim(),e=m=>$('#er').textContent=m;
    if(!v('n')||!v('a')||!v('cn'))return e('กรุณากรอกชื่อ อายุ และชื่อผู้ติดต่อ');
    if(!/^[0-9]{9,10}$/.test(v('cp')))return e('เบอร์ผู้ติดต่อต้องเป็นตัวเลข 9-10 หลัก');
    if(!/^[0-9]{4}$/.test(v('pin')))return e('PIN ต้องเป็นตัวเลข 4 หลัก');
-   const q={n:v('n'),a:v('a'),b:v('b'),al:v('al'),cn:v('cn'),cp:v('cp'),h:await hp(v('pin'))};saveP(q);enter(q)}}
+   const q={n:v('n'),a:v('a'),b:v('b'),al:v('al'),cn:v('cn'),cp:v('cp'),h:await hp(v('pin'))};saveP(q);enter(q);go('phr');openEd()}}
  else{r.innerHTML='<div class="rb"><h2 id="gh"></h2>'+F('pin','ใส่ PIN 4 หลัก','password')+'<div id="er" class="err"></div><button class="full" id="lg2">เข้าสู่ระบบ</button>'+CALL+'<button class="ghost full" id="rs">ลบข้อมูลและลงทะเบียนใหม่</button></div>';
   $('#gh').textContent='สวัสดี '+p.n;
   $('#lg2').onclick=async()=>{if(await hp($('#pin').value.trim())===p.h)enter(p);else $('#er').textContent='PIN ไม่ถูกต้อง'};
@@ -282,7 +311,16 @@ function greet(p){const h=new Date().getHours();$('#hi').textContent=(h<12?'อ�
 let pos=null,wid=0;
 function locStart(){const L=$('#loc');if(!navigator.geolocation){L.textContent='📍 อุปกรณ์นี้ไม่รองรับตำแหน่ง';return}
  if(wid)return;wid=navigator.geolocation.watchPosition(x=>{pos=x.coords;L.innerHTML='';const a=document.createElement('a');a.href='https://maps.google.com/?q='+pos.latitude+','+pos.longitude;a.target='_blank';a.style.color='var(--pri)';a.textContent='📍 '+pos.latitude.toFixed(4)+', '+pos.longitude.toFixed(4)+' (±'+Math.round(pos.accuracy)+' ม.)';L.appendChild(a)},()=>{L.textContent='📍 ยังไม่ได้อนุญาตตำแหน่ง แตะเพื่อลองใหม่';L.onclick=()=>{wid=0;locStart()}},{enableHighAccuracy:true,maximumAge:10000})}
-const _en=enter;enter=p=>{_en(p);greet(p);locStart()};
+const E=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fill(p){const dz=(p.dz||[]).concat(p.dx?[p.dx]:[]);$('#dz').textContent=dz.length?dz.join(' · '):'ยังไม่ได้บันทึก';$('#md').textContent=p.md||'ยังไม่ได้บันทึก';$('#sg').textContent=p.sg||'ยังไม่ได้บันทึก';$('#v1').textContent=p.bp||'-';$('#v2').textContent=p.hr||'-'}
+function openEd(){const p=prof();if(!p)return;const D=['เบาหวาน','ความดันโลหิตสูง','โรคหัวใจ','หลอดเลือดสมอง','หอบหืด/ปอด','ไขมันในเลือดสูง','โรคไต','ข้อเข่าเสื่อม/กระดูกพรุน','อัลไซเมอร์/ความจำ'];
+ ov('<div style="text-align:left;max-height:80vh;overflow:auto"><h3>ประวัติสุขภาพ</h3><div class="mut">โรคประจำตัว (แตะเพื่อเลือก)</div><div class="chips" id="dc">'+D.map(x=>'<button class="chip'+((p.dz||[]).includes(x)?' sel':'')+'">'+x+'</button>').join('')+'</div><div class="rb">'+F('e_dx','โรคอื่นๆ','text')+F('e_md','ยาที่ใช้ (ชื่อยา ขนาด เวลา)','text')+F('e_sg','เคยผ่าตัด / หมายเหตุ','text')+F('e_bp','ความดันล่าสุด เช่น 120/80','text')+F('e_hr','ชีพจรล่าสุด','number')+'</div><button class="full" id="sv">บันทึก</button><button class="ghost full" id="cx" style="margin-top:8px">ไว้ทีหลัง</button></div>');
+ $('#e_dx').value=p.dx||'';$('#e_md').value=p.md||'';$('#e_sg').value=p.sg||'';$('#e_bp').value=p.bp||'';$('#e_hr').value=p.hr||'';
+ $$('#dc .chip').forEach(c=>c.onclick=()=>c.classList.toggle('sel'));
+ $('#sv').onclick=()=>{const q=Object.assign({},p,{dz:$$('#dc .sel').map(c=>c.textContent),dx:$('#e_dx').value.trim(),md:$('#e_md').value.trim(),sg:$('#e_sg').value.trim(),bp:$('#e_bp').value.trim(),hr:$('#e_hr').value.trim()});saveP(q);close();enter(q)};
+ $('#cx').onclick=close}
+$('#ed').onclick=openEd;
+const _en=enter;enter=p=>{_en(p);greet(p);locStart();fill(p)};
 const CI='soscall.ci';
 function ciShow(){let t=null;try{t=localStorage.getItem(CI)}catch(e){}const d=t?new Date(+t):null,ok=d&&d.toDateString()===new Date().toDateString();$('#ci').innerHTML='<i>'+(ok?'✅':'🕘')+'</i>'+(ok?'เช็คอินแล้ว '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'เช็คอินวันนี้ (ฉันสบายดี)')}
 $('#ci').onclick=()=>{try{localStorage.setItem(CI,Date.now())}catch(e){}ciShow()};ciShow();
@@ -296,6 +334,32 @@ $('#fw').onclick=async()=>{const b=$('#fw');
 $('#dt').textContent=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
 function net(){const o=navigator.onLine,p=$('#on');p.textContent=o?'● ออนไลน์':'● ออฟไลน์';p.classList.toggle('off',!o)}
 addEventListener('online',net);addEventListener('offline',net);net();
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const td=()=>new Date().toDateString();
+let meds=LS('soscall.meds',[]);
+function mr(){const L=$('#ml');L.innerHTML='';if(!meds.length){L.innerHTML='<div class="card mut">ยังไม่มียา เพิ่มด้านล่างได้เลย</div>';return}
+ meds.slice().sort((a,b)=>a.t.localeCompare(b.t)).forEach(m=>{const ok=m.d===td(),r=document.createElement('div');r.className='card row';
+  const s=document.createElement('div');s.innerHTML='<b></b><div class="mut"></div>';s.firstChild.textContent=m.n;s.lastChild.textContent='⏰ '+m.t+(ok?' · กินแล้ว ✅':'');
+  const b=document.createElement('button');b.textContent=ok?'ยกเลิก':'กินแล้ว';b.className=ok?'ghost':'';b.onclick=()=>{m.d=ok?'':td();SS('soscall.meds',meds);mr()};
+  const x=document.createElement('button');x.className='ghost';x.textContent='✕';x.setAttribute('aria-label','ลบ');x.onclick=()=>{meds=meds.filter(y=>y!==m);SS('soscall.meds',meds);mr()};
+  const w=document.createElement('div');w.style.cssText='display:flex;gap:6px';w.append(b,x);r.append(s,w);L.appendChild(r)})}
+$('#ma').onclick=()=>{const n=$('#mn').value.trim();if(!n)return;meds.push({n,t:$('#mt').value||'08:00',d:''});SS('soscall.meds',meds);$('#mn').value='';mr()};mr();
+let la='';setInterval(()=>{const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ meds.forEach(m=>{if(m.t===hm&&m.d!==td()&&la!==hm+m.n&&!$('#ov').classList.contains('on')&&!$('#reg').classList.contains('on')){la=hm+m.n;if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  ov('<h3>💊 ถึงเวลากินยา</h3><div class="big" style="font-size:34px;color:var(--pri)"></div><button class="full" id="mk" style="margin:14px 0 8px">กินแล้ว</button><button class="ghost full" id="mc">ปิด</button>');$('#ovb .big').textContent=m.n;
+  $('#mk').onclick=()=>{m.d=td();SS('soscall.meds',meds);mr();close()};$('#mc').onclick=close}})},20000);
+const VT={bp:['ความดัน','mmHg'],hr:['ชีพจร','ครั้ง/นาที'],gl:['น้ำตาลในเลือด','mg/dL'],wt:['น้ำหนัก','กก.']};
+let lg=LS('soscall.log',[]);
+function flag(k,v){if(k==='bp'){const[s,d]=String(v).split('/').map(Number);if(s>=180||d>=120)return['สูงมาก ควรพบแพทย์ทันที','hi'];if(s>=140||d>=90)return['สูง ควรปรึกษาแพทย์','mid'];if(s<90||d<60)return['ต่ำ ระวังหน้ามืด','mid'];return['ปกติ','ok']}
+ const n=+v;if(k==='hr')return n<60?['ต่ำ','mid']:n<=100?['ปกติ','ok']:['เร็ว','mid'];
+ if(k==='gl')return n<70?['ต่ำ ควรรับประทานของหวานและปรึกษาแพทย์','hi']:n<=140?['อยู่ในเกณฑ์ทั่วไป','ok']:n<=180?['ค่อนข้างสูง','mid']:['สูง ควรปรึกษาแพทย์','hi'];return['','']}
+function sp(a){if(a.length<2)return'';const mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;return '<svg viewBox="0 0 120 36" width="120" height="36" aria-hidden="true"><polyline fill="none" stroke="#3a9fd8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="'+a.map((v,i)=>(i*120/(a.length-1)).toFixed(1)+','+(32-(v-mn)/r*28).toFixed(1)).join(' ')+'"/></svg>'}
+function lr(){const L=$('#lgl');L.innerHTML='';Object.keys(VT).forEach(k=>{const e=lg.filter(x=>x.k===k);if(!e.length)return;const l=e[e.length-1],f=flag(k,l.v),c=document.createElement('div');c.className='card row';
+ c.innerHTML='<div><div class="mut"></div><b style="font-size:26px"></b> <span class="mut"></span><div class="fl"></div></div><div></div>';
+ c.querySelector('.mut').textContent=VT[k][0];c.querySelector('b').textContent=l.v;c.querySelector('span.mut').textContent=VT[k][1];const fl=c.querySelector('.fl');fl.textContent=f[0];fl.className='fl '+f[1];
+ c.lastChild.innerHTML=sp(e.slice(-10).map(x=>k==='bp'?+String(x.v).split('/')[0]:+x.v));L.appendChild(c)});if(!L.children.length)L.innerHTML='<div class="card mut">ยังไม่มีบันทึก</div>'}
+$('#la').onclick=()=>{const k=$('#lk').value,v=$('#lv').value.trim();if(!v||(k==='bp'&&!/^\d{2,3}\/\d{2,3}$/.test(v))||(k!=='bp'&&!(+v>0))){$('#le').textContent=k==='bp'?'ใส่ความดันเป็น 120/80':'กรอกตัวเลขให้ถูกต้อง';return}$('#le').textContent='';lg.push({k,v,t:Date.now()});SS('soscall.log',lg);$('#lv').value='';lr()};lr();
+$('#bc').onclick=()=>{const h=+$('#bh').value/100,w=+$('#bw').value;if(!(h>0.5&&w>10)){$('#br').textContent='กรอกส่วนสูง (ซม.) และน้ำหนัก (กก.)';return}const b=w/(h*h),c=b<18.5?'น้ำหนักน้อย':b<23?'สมส่วน':b<25?'น้ำหนักเกิน':b<30?'โรคอ้วนระดับ 1':'โรคอ้วนระดับ 2';$('#br').innerHTML='<div class="big" style="color:var(--pri)">'+b.toFixed(1)+'</div><b>'+c+'</b><div class="mut">เกณฑ์สำหรับคนเอเชีย ไม่ใช่การวินิจฉัย</div>'};
 $('#lo').onclick=gate;gate();
 </script>
 </body>
