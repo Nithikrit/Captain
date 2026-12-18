@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>SOS Call</title>
+<meta name="claude:search" content="SOS Call is an emergency health app prototype for elderly people living alone. Hold the big SOS button for 2 seconds to call an ambulance, simulate fall detection, check symptoms, book appointments, view health records and start a telehealth call. Looks like a phone app with a bottom tab bar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef6f6;--card:#fff;--ink:#12313a;--mut:#55727a;--pri:#0e6b7c;--sos:#d7263d;--ok:#1d8a5a;--warn:#e8a317;--line:#d3e3e5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1d21;--card:#162b30;--ink:#e6f2f3;--mut:#93b0b5;--pri:#4cc2d6;--line:#264249}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.5 "Noto Sans Thai Looped",system-ui,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;position:relative}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+header b{font-size:22px;font-weight:800;color:var(--pri)}
+header span{color:var(--mut);font-size:16px}
+main{flex:1;overflow-y:auto;padding:8px 16px 16px}
+section{display:none}section.on{display:block}
+h2{font-size:24px;margin:6px 0 12px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.mut{color:var(--mut);font-size:16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 16px;background:var(--pri);color:#fff;font-weight:600;min-height:52px}
+button.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+button:focus-visible,.chip:focus-visible,.sw:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.full{width:100%}
+.zone{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;font-weight:600;background:#dff3e8;color:#14573a}
+.zone.risk{background:#fdebc8;color:#6d4700}
+.sw{margin-left:auto;background:transparent;border:2px solid currentColor;color:inherit;min-height:44px;padding:6px 12px;border-radius:12px}
+.sosw{display:grid;place-items:center;margin:18px 0 6px;position:relative}
+#sos{width:230px;height:230px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b7d,var(--sos) 60%,#a3162a);box-shadow:0 0 0 12px rgba(215,38,61,.15),0 12px 30px rgba(215,38,61,.4);font-size:34px;font-weight:800;letter-spacing:.5px;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s}
+#sos.hold{transform:scale(.95)}
+#ring{position:absolute;width:262px;height:262px;transform:rotate(-90deg);pointer-events:none}
+#ring circle{fill:none;stroke:var(--warn);stroke-width:8;stroke-linecap:round;stroke-dasharray:822;stroke-dashoffset:822}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:left;padding:14px;min-height:84px}
+.tile i{font-style:normal;font-size:26px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chip{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:10px 14px;min-height:48px}
+.chip.sel{border-color:var(--pri);background:var(--pri);color:#fff}
+.res{border-left:6px solid var(--ok)}.res.hi{border-color:var(--sos)}.res.mid{border-color:var(--warn)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.days .chip{flex:0 0 auto;text-align:center;line-height:1.3}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{background:transparent;color:var(--mut);padding:6px 2px;font-size:13px;min-height:56px;border-radius:12px}
+nav button i{display:block;font-style:normal;font-size:22px}
+nav button.on{color:var(--pri);background:rgba(14,107,124,.1)}
+.vit{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vit div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.vit b{font-size:24px;display:block}
+#ov{position:fixed;inset:0;background:rgba(10,20,24,.88);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+#ov.on{display:flex}
+#ov .box{background:var(--card);border-radius:24px;padding:22px;width:100%;max-width:400px;text-align:center}
+#ov h3{font-size:26px;margin:0 0 6px}
+.big{font-size:64px;font-weight:800;color:var(--sos);line-height:1.1}
+ul.log{list-style:none;padding:0;margin:12px 0;text-align:left}
+ul.log li{padding:6px 0;border-bottom:1px solid var(--line);font-size:16px}
+.vid{background:linear-gradient(160deg,#1b4a55,#0b2229);border-radius:18px;height:240px;display:grid;place-items:center;color:#fff;position:relative;text-align:center}
+.vid .me{position:absolute;right:10px;top:10px;width:70px;height:90px;border-radius:12px;background:#2f6572;display:grid;place-items:center;font-size:26px}
+.ctrl{display:flex;gap:10px;margin-top:10px}.ctrl button{flex:1}
+.callbtn{display:block;background:var(--sos);color:#fff;border-radius:14px;padding:18px;font-weight:800;font-size:22px;text-decoration:none;margin:14px 0 6px;text-align:center}
+#reg{position:fixed;inset:0;background:var(--bg);display:none;overflow:auto;padding:20px;z-index:30}#reg.on{display:block}
+.rb{max-width:420px;margin:0 auto}.rb label{display:block;color:var(--mut);font-size:16px}
+.rb input,.rb select{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin:4px 0 10px}
+.err{color:var(--sos);font-weight:600;min-height:26px}
+@media(min-width:600px){body{align-items:center;background:#cfdcdf}#app{height:min(860px,96vh);border:10px solid #111;border-radius:42px;overflow:hidden;background:var(--bg)}}
+:root{--glow:#c4ecf1;--sh:0 8px 28px rgba(14,107,124,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glow:#14414a;--sh:0 8px 28px rgba(0,0,0,.35)}}
+#app{background:radial-gradient(130% 55% at 50% 0%,var(--glow) 0%,var(--bg) 62%)}
+header{padding:18px 20px 8px}
+header b{font-size:26px;letter-spacing:-.3px;background:linear-gradient(135deg,#12a3bb,#0e6b7c);-webkit-background-clip:text;background-clip:text;color:transparent}
+header span{background:var(--card);padding:7px 14px;border-radius:99px;font-size:15px;box-shadow:var(--sh);color:var(--ink)}
+h2{font-size:28px;letter-spacing:-.4px}
+.card,.tile{border:0;border-radius:24px;box-shadow:var(--sh)}
+.zone{border-radius:20px;box-shadow:var(--sh)}
+.tile{transition:transform .15s}.tile:active{transform:scale(.97)}
+.tile i{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:rgba(18,163,187,.14);margin-bottom:8px;font-size:24px}
+#sos{background:radial-gradient(circle at 32% 26%,#ff8a98 0%,#e8364d 45%,#b3182c 100%);box-shadow:0 14px 34px rgba(215,38,61,.45),inset 0 4px 10px rgba(255,255,255,.35);animation:pu 2.4s infinite}
+#sos.hold{animation:none}
+@keyframes pu{0%{box-shadow:0 0 0 0 rgba(215,38,61,.4),0 14px 34px rgba(215,38,61,.45),inset 0 4px 10px rgba(255,255,255,.35)}100%{box-shadow:0 0 0 34px rgba(215,38,61,0),0 14px 34px rgba(215,38,61,.45),inset 0 4px 10px rgba(255,255,255,.35)}}
+button.full:not(.ghost){background:linear-gradient(135deg,#14a0b8,#0e6b7c);box-shadow:0 8px 20px rgba(14,107,124,.3);border-radius:18px}
+button.ghost{border-radius:18px;border-width:1.5px}
+.chip{border-radius:99px;border:1.5px solid var(--line);box-shadow:none}
+.chip.sel{background:linear-gradient(135deg,#14a0b8,#0e6b7c);border-color:transparent}
+.rb input,.rb select{border-radius:14px;border-width:1.5px}
+.vit div{border-radius:16px}
+.vid{border-radius:26px;box-shadow:var(--sh)}
+nav{margin:0 12px calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border:0;border-radius:28px;box-shadow:0 10px 34px rgba(0,0,0,.18);backdrop-filter:blur(14px)}
+nav button{border-radius:22px;transition:background .2s}
+nav button.on{background:linear-gradient(135deg,#14a0b8,#0e6b7c);color:#fff}
+#ov{backdrop-filter:blur(8px)}#ov .box{border-radius:30px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+section.on{animation:fi .35s ease}@keyframes fi{from{opacity:0;transform:translateY(10px)}}
+@media(min-width:600px){#app{border-width:8px;border-color:#0b1417}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--bg:#eaf5fb;--ink:#1c3b52;--mut:#68859a;--pri:#1f82bd;--line:#d9eaf4;--glow:#d2eefb;--sh:0 8px 26px rgba(70,150,200,.15)}
+header b{background:linear-gradient(135deg,#56bde8,#2a80c2);-webkit-background-clip:text;background-clip:text}
+#sos{background:radial-gradient(circle at 36% 26%,#f2fcff 0%,#98dcf6 28%,#4db4ea 62%,#2b88cb 100%);color:#fff;text-shadow:0 2px 10px rgba(20,90,150,.55);box-shadow:0 0 0 14px rgba(130,205,240,.22),0 0 54px rgba(90,190,240,.55),inset 0 6px 16px rgba(255,255,255,.75)}
+@keyframes pu{0%{box-shadow:0 0 0 0 rgba(110,200,245,.5),0 0 54px rgba(90,190,240,.55),inset 0 6px 16px rgba(255,255,255,.75)}100%{box-shadow:0 0 0 38px rgba(110,200,245,0),0 0 54px rgba(90,190,240,.55),inset 0 6px 16px rgba(255,255,255,.75)}}
+.tile i{background:rgba(79,182,230,.17)}
+button.full:not(.ghost),.chip.sel,nav button.on{background:linear-gradient(135deg,#72c9ee,#3a9fd8)}
+button.full:not(.ghost){box-shadow:0 8px 20px rgba(60,150,210,.3)}
+nav{background:rgba(255,255,255,.85)}
+.vid{background:linear-gradient(160deg,#6dbbe2,#2a6e9e)}
+.vid .me{background:rgba(255,255,255,.25)}
+:root{--glass:rgba(255,255,255,.7)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(22,43,48,.7)}}
+#app::before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(110,200,245,.5),transparent 70%);top:150px;left:50%;transform:translateX(-50%);filter:blur(24px);pointer-events:none}
+header,main,nav{position:relative;z-index:1}
+.card,.tile,.hero{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.7)}
+.hero{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-radius:26px;box-shadow:var(--sh);margin-bottom:12px}
+.hero b{display:block;font-size:24px;letter-spacing:-.3px;font-weight:800}
+.pill{background:rgba(52,199,140,.16);color:#14804f;padding:6px 12px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap}
+.pill.off{background:rgba(232,163,23,.18);color:#8a5a00}
+.tile{min-height:100px;font-weight:600;font-size:17px;display:flex;flex-direction:column;justify-content:space-between}
+#ring circle{stroke:#1f82bd}
+.sosw{margin:14px 0 0}
+nav button{font-weight:600;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<div id="app">
+<header><b>SOS Call</b><span id="hi"></span></header>
+<main>
+<section id="home" class="on">
+  <div class="hero"><div><div class="mut" id="dt"></div><b>วันนี้ปลอดภัยดี</b></div><div class="pill" id="on">● ออนไลน์</div></div>
+  <div id="zone" class="zone"><span>✅</span><span id="zt">อยู่ในพื้นที่ปลอดภัย (บ้าน)</span><button class="sw" id="zbtn" aria-label="สลับสถานะพื้นที่">สลับ</button></div>
+  <div id="tip" class="mut" style="margin:8px 4px;min-height:48px"></div>
+  <div class="sosw">
+    <svg id="ring" viewBox="0 0 270 270"><circle cx="135" cy="135" r="131"/></svg>
+    <button id="sos" aria-label="ปุ่มฉุกเฉิน กดค้าง 2 วินาที">SOS CALL</button>
+  </div>
+  <p class="mut" style="text-align:center;margin:4px 0 6px">กดค้างไว้ 2 วินาทีเพื่อเรียกรถพยาบาล</p><div class="mut" id="loc" style="text-align:center;margin:0 0 14px">📍 กำลังหาตำแหน่ง...</div>
+  <div class="tiles">
+    <button class="tile" data-go="doc"><i>🩺</i>ตรวจอาการ</button>
+    <button class="tile" data-go="appt"><i>📅</i>นัดหมายแพทย์</button>
+    <button class="tile" data-go="phr"><i>📋</i>ประวัติสุขภาพ</button>
+    <button class="tile" id="fall"><i>🧓</i>ทดสอบการล้ม</button><button class="tile" id="ci"></button><button class="tile" id="fw"><i>📡</i>เฝ้าระวังการล้ม: ปิด</button>
+  </div>
+</section>
+
+<section id="doc">
+  <h2>ตรวจอาการเบื้องต้น</h2>
+  <div class="mut">เลือกอาการที่เป็นอยู่ (เลือกได้หลายอย่าง)</div>
+  <div class="chips" id="sy">
+    <button class="chip" data-v="1">🤒 ไข้</button><button class="chip" data-v="1">😮‍💨 ไอ</button>
+    <button class="chip" data-v="1">🤕 ปวดหัว</button><button class="chip" data-v="2">🩹 บาดเจ็บ</button>
+    <button class="chip" data-v="3">💔 เจ็บแน่นหน้าอก</button><button class="chip" data-v="3">😵 หายใจลำบาก</button>
+  </div>
+  <button class="full" id="chk">ประเมินอาการ</button>
+  <div id="sr" style="margin-top:14px"></div>
+</section>
+
+<section id="appt">
+  <h2>นัดหมายแพทย์</h2>
+  <div class="mut">เลือกวัน</div>
+  <div class="days" id="days"></div>
+  <div class="mut" style="margin-top:10px">เลือกแพทย์</div>
+  <div class="chips" id="drs">
+    <button class="chip sel">พญ.เอมิลี่ หวัง</button><button class="chip">นพ.สมชาย ใจดี</button>
+  </div>
+  <button class="full" id="book">ยืนยันการนัดหมาย</button>
+  <div id="ar" style="margin-top:14px"></div>
+</section>
+
+<section id="phr">
+  <h2>ประวัติสุขภาพ</h2>
+  <div class="card"><div class="mut">ข้อมูลที่ส่งให้ทีมแพทย์ฉุกเฉิน</div>
+    <div id="p1"></div>
+    <div class="mut" id="p2"></div></div>
+  <div class="card"><div class="mut" style="margin-bottom:8px">สัญญาณชีพล่าสุด</div>
+    <div class="vit"><div>ความดัน<b>120/80</b>mmHg</div><div>ชีพจร<b>72</b>ครั้ง/นาที</div></div></div>
+  <div class="card"><div class="mut">ยาที่ใช้</div><div>ไลซิโนพริล วันละครั้ง</div><div>เมทฟอร์มิน หลังอาหารเช้า-เย็น</div></div>
+  <div class="card"><div class="mut">นัดหมายที่จะถึง</div><div id="upc">พญ.เอมิลี่ หวัง · 12 ม.ค.</div></div>
+  <button class="full" data-go="tele">📹 ปรึกษาแพทย์ทางไกล</button>
+  <button class="ghost full" id="lo" style="margin-top:10px">ออกจากระบบ</button>
+</section>
+
+<section id="tele">
+  <h2>ปรึกษาแพทย์ทางไกล</h2>
+  <div class="vid"><div id="vt"><div style="font-size:54px">👩‍⚕️</div>พญ.เอมิลี่ หวัง<div class="mut" style="color:#bcd">พร้อมให้คำปรึกษา</div></div><div class="me" id="me">🧓</div></div>
+  <div class="ctrl"><button class="ghost" id="mute">🎤 ปิดเสียง</button><button class="ghost" id="cam">🎥 ปิดกล้อง</button></div>
+  <button class="full" id="call" style="margin-top:10px">เริ่มการโทร</button>
+</section>
+</main>
+<nav>
+  <button class="on" data-go="home"><i>🏠</i>หน้าหลัก</button>
+  <button data-go="doc"><i>🩺</i>อาการ</button>
+  <button data-go="appt"><i>📅</i>นัดหมาย</button>
+  <button data-go="phr"><i>📋</i>สุขภาพ</button>
+  <button data-go="tele"><i>📹</i>แพทย์</button>
+</nav>
+</div>
+
+<div id="reg"></div>
+<div id="ov" role="alertdialog" aria-live="assertive"><div class="box" id="ovb"></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function go(id){$$('section').forEach(s=>s.classList.toggle('on',s.id===id));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));$('main').scrollTop=0}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+/* พื้นที่เสี่ยง: เตือนตาม flowchart */
+let risk=false;
+function zone(){const z=$('#zone');z.classList.toggle('risk',risk);z.firstChild.textContent=risk?'⚠️':'✅';
+ $('#zt').textContent=risk?'อยู่ในพื้นที่เสี่ยง (ห้องน้ำ/บันได)':'อยู่ในพื้นที่ปลอดภัย (บ้าน)';
+ $('#tip').textContent=risk?'โปรดสังเกตรอบข้าง ระวังพื้นลื่นและเดินช้าๆ แอปเปิดค้างไว้ให้แล้ว':'หากต้องเข้าพื้นที่เสี่ยง แอปจะเตือนให้เปิดหน้าจอค้างไว้'}
+$('#zbtn').onclick=()=>{risk=!risk;zone()};zone();
+
+/* ปุ่ม SOS กดค้าง 2 วินาที */
+const sos=$('#sos'),arc=$('#ring circle');let t0=0,raf=0;
+function tick(){const p=Math.min((performance.now()-t0)/2000,1);arc.style.strokeDashoffset=822*(1-p);
+ if(p>=1){stop();emergency('กดปุ่ม SOS')}else raf=requestAnimationFrame(tick)}
+function start(e){e.preventDefault();t0=performance.now();sos.classList.add('hold');raf=requestAnimationFrame(tick)}
+function stop(){cancelAnimationFrame(raf);sos.classList.remove('hold');arc.style.strokeDashoffset=822}
+['pointerdown'].forEach(v=>sos.addEventListener(v,start));
+['pointerup','pointerleave','pointercancel'].forEach(v=>sos.addEventListener(v,stop));
+sos.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')emergency('กดปุ่ม SOS (คีย์บอร์ด)')});
+
+/* เหตุฉุกเฉิน */
+function ov(h){$('#ovb').innerHTML=h;$('#ov').classList.add('on')}
+function close(){$('#ov').classList.remove('on')}
+function emergency(why){
+ const P=prof()||{};const sms=()=>{const go=l=>{location.href='sms:'+(P.cp||'')+'?&body='+encodeURIComponent('ฉุกเฉิน! '+(P.n||'')+' ต้องการความช่วยเหลือ ('+why+')'+(l?' ตำแหน่ง: https://maps.google.com/?q='+l:''))};if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>go(p.coords.latitude+','+p.coords.longitude),()=>go(''),{timeout:5000});else go('')};
+ ov('<h3>🚑 เหตุฉุกเฉิน</h3><div class="mut">สาเหตุ: '+why+'</div><a class="callbtn" href="tel:1669" target="_top">📞 โทร 1669 ตอนนี้</a><button class="full" id="sm" style="margin:10px 0">💬 ส่ง SMS แจ้งผู้ติดต่อพร้อมตำแหน่ง</button><ul class="log"><li>ข้อมูลที่แจ้งเจ้าหน้าที่ได้: '+(P.n||'-')+' · เลือด '+(P.b||'-')+' · แพ้ยา '+(P.al||'ไม่มี')+'</li></ul><button class="ghost full" id="done">ปิด</button>');$('#sm').onclick=sms;
+ const iv=0;
+ $('#done').onclick=()=>{clearInterval(iv);close()}}
+
+/* จำลองการล้ม: นับถอยหลังก่อนโทร */
+$('#fall').onclick=()=>{let n=10;
+ ov('<h3>ตรวจพบการล้ม</h3><div class="mut">คุณสบายดีหรือไม่</div><div class="big" id="n">10</div><div class="mut">เมื่อหมดเวลา จะเปิดหน้าเรียกรถพยาบาลให้ทันที</div><button class="full" id="ok" style="margin:14px 0 8px">ฉันสบายดี</button><button class="ghost full" id="go">เรียกรถพยาบาลเลย</button>');
+ const iv=setInterval(()=>{n--;$('#n').textContent=n;if(n<=0){clearInterval(iv);emergency('ตรวจพบการล้ม ไม่มีการตอบสนอง')}},1000);
+ $('#ok').onclick=()=>{clearInterval(iv);close()};$('#go').onclick=()=>{clearInterval(iv);emergency('ผู้ใช้กดเรียกหลังตรวจพบการล้ม')}};
+
+/* ตรวจอาการ */
+$$('#sy .chip').forEach(c=>c.onclick=()=>c.classList.toggle('sel'));
+$('#chk').onclick=()=>{const s=$$('#sy .sel');const m=Math.max(0,...s.map(c=>+c.dataset.v));let h;
+ if(!s.length)h='<div class="card res mid">กรุณาเลือกอย่างน้อย 1 อาการ</div>';
+ else if(m===3)h='<div class="card res hi"><b>อาการรุนแรง</b><br>ควรเรียกรถพยาบาลทันที<br><button class="full" style="background:var(--sos);margin-top:10px" id="e2">เรียกรถพยาบาล</button></div>';
+ else if(m===2)h='<div class="card res mid"><b>ควรพบแพทย์ภายในวันนี้</b><br>ทำความสะอาดแผลและกดห้ามเลือด จากนั้นปรึกษาแพทย์ทางไกลได้เลย</div>';
+ else h='<div class="card res"><b>อาการเบา</b><br>พักผ่อน ดื่มน้ำมากๆ ถ้าไม่ดีขึ้นใน 2 วัน ให้นัดพบแพทย์</div>';
+ $('#sr').innerHTML=h+(s.length?'<div class="mut">นี่เป็นการประเมินเบื้องต้น ไม่ใช่การวินิจฉัย</div>':'');
+ const e=$('#e2');if(e)e.onclick=()=>emergency('อาการรุนแรงจากการตรวจอาการ')};
+
+/* นัดหมาย */
+const dn=['อา','จ','อ','พ','พฤ','ศ','ส'];let day=0;
+for(let i=1;i<=7;i++){const d=new Date(Date.now()+i*864e5);const b=document.createElement('button');b.className='chip'+(i===1?' sel':'');
+ b.innerHTML=dn[d.getDay()]+'<br><b>'+d.getDate()+'</b>';b.dataset.l=dn[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);
+ b.onclick=()=>{$$('#days .chip').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};$('#days').appendChild(b)}
+$$('#drs .chip').forEach(c=>c.onclick=()=>{$$('#drs .chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel')});
+$('#book').onclick=()=>{const d=$('#days .sel').dataset.l,r=$('#drs .sel').textContent;
+ $('#ar').innerHTML='<div class="card res">✅ นัดหมายสำเร็จ<br><b>'+r+'</b> · วัน'+d+' เวลา 10:30</div>';$('#upc').textContent=r+' · '+d}
+
+/* โทรหาแพทย์ */
+let on=false,iv2;$('#call').onclick=()=>{on=!on;const b=$('#call');
+ if(on){let s=0;b.textContent='วางสาย';b.style.background='var(--sos)';iv2=setInterval(()=>{s++;$('#vt').lastChild.textContent='กำลังสนทนา '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000)}
+ else{clearInterval(iv2);b.textContent='เริ่มการโทร';b.style.background='';$('#vt').lastChild.textContent='จบการสนทนา'}};
+$('#mute').onclick=e=>{const t=e.target.dataset.o=e.target.dataset.o?'':'1';e.target.textContent=t?'🔇 เปิดเสียง':'🎤 ปิดเสียง'};
+$('#cam').onclick=e=>{const t=e.target.dataset.o=e.target.dataset.o?'':'1';e.target.textContent=t?'🎥 เปิดกล้อง':'🎥 ปิดกล้อง';$('#me').style.opacity=t?.2:1};
+/* ลงทะเบียน / เข้าสู่ระบบ (เก็บในเครื่องนี้) */
+const K='soscall.profile';let mem=null;
+function prof(){if(mem)return mem;try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}}
+function saveP(p){mem=p;try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}}
+async function hp(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('soscall'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const F=(i,l,t)=>'<label>'+l+'<input id="'+i+'" type="'+t+'"'+(i==='pin'?' inputmode="numeric" maxlength="4" autocomplete="off"':'')+'></label>';
+const CALL='<a class="callbtn" href="tel:1669" target="_top">📞 โทร 1669 (ฉุกเฉิน)</a>';
+function enter(p){$('#reg').classList.remove('on');$('#hi').textContent='สวัสดี '+p.n;$('#p1').textContent=p.n+' · อายุ '+p.a+' ปี · เลือด '+p.b;$('#p2').textContent='แพ้ยา: '+(p.al||'ไม่มี')+' · ผู้ติดต่อ: '+p.cn+' ('+p.cp+')'}
+function gate(){const p=prof(),r=$('#reg');r.classList.add('on');
+ if(!p){r.innerHTML='<div class="rb"><h2>ลงทะเบียน SOS Call</h2><div class="mut" style="margin-bottom:8px">ข้อมูลนี้ใช้แจ้งเจ้าหน้าที่และญาติเมื่อเกิดเหตุ</div>'+F('n','ชื่อ-นามสกุล','text')+F('a','อายุ','number')+'<label>กรุ๊ปเลือด<select id="b"><option>A</option><option>B</option><option>O</option><option>AB</option><option>ไม่ทราบ</option></select></label>'+F('al','แพ้ยา (ถ้าไม่มี เว้นว่างไว้)','text')+F('cn','ชื่อผู้ติดต่อฉุกเฉิน','text')+F('cp','เบอร์ผู้ติดต่อฉุกเฉิน','tel')+F('pin','ตั้ง PIN 4 หลัก','password')+'<div id="er" class="err"></div><button class="full" id="rg">ลงทะเบียน</button>'+CALL+'</div>';
+  $('#rg').onclick=async()=>{const v=i=>$('#'+i).value.trim(),e=m=>$('#er').textContent=m;
+   if(!v('n')||!v('a')||!v('cn'))return e('กรุณากรอกชื่อ อายุ และชื่อผู้ติดต่อ');
+   if(!/^[0-9]{9,10}$/.test(v('cp')))return e('เบอร์ผู้ติดต่อต้องเป็นตัวเลข 9-10 หลัก');
+   if(!/^[0-9]{4}$/.test(v('pin')))return e('PIN ต้องเป็นตัวเลข 4 หลัก');
+   const q={n:v('n'),a:v('a'),b:v('b'),al:v('al'),cn:v('cn'),cp:v('cp'),h:await hp(v('pin'))};saveP(q);enter(q)}}
+ else{r.innerHTML='<div class="rb"><h2 id="gh"></h2>'+F('pin','ใส่ PIN 4 หลัก','password')+'<div id="er" class="err"></div><button class="full" id="lg2">เข้าสู่ระบบ</button>'+CALL+'<button class="ghost full" id="rs">ลบข้อมูลและลงทะเบียนใหม่</button></div>';
+  $('#gh').textContent='สวัสดี '+p.n;
+  $('#lg2').onclick=async()=>{if(await hp($('#pin').value.trim())===p.h)enter(p);else $('#er').textContent='PIN ไม่ถูกต้อง'};
+  $('#rs').onclick=()=>{mem=null;try{localStorage.removeItem(K)}catch(e){}gate()}}}
+/* ตำแหน่งจริง ทักทายตามเวลา เช็คอินรายวัน เซ็นเซอร์ตรวจการล้ม */
+function greet(p){const h=new Date().getHours();$('#hi').textContent=(h<12?'อรุณสวัสดิ์':h<17?'สวัสดีตอนบ่าย':'สวัสดีตอนเย็น')+' '+p.n}
+let pos=null,wid=0;
+function locStart(){const L=$('#loc');if(!navigator.geolocation){L.textContent='📍 อุปกรณ์นี้ไม่รองรับตำแหน่ง';return}
+ if(wid)return;wid=navigator.geolocation.watchPosition(x=>{pos=x.coords;L.innerHTML='';const a=document.createElement('a');a.href='https://maps.google.com/?q='+pos.latitude+','+pos.longitude;a.target='_blank';a.style.color='var(--pri)';a.textContent='📍 '+pos.latitude.toFixed(4)+', '+pos.longitude.toFixed(4)+' (±'+Math.round(pos.accuracy)+' ม.)';L.appendChild(a)},()=>{L.textContent='📍 ยังไม่ได้อนุญาตตำแหน่ง แตะเพื่อลองใหม่';L.onclick=()=>{wid=0;locStart()}},{enableHighAccuracy:true,maximumAge:10000})}
+const _en=enter;enter=p=>{_en(p);greet(p);locStart()};
+const CI='soscall.ci';
+function ciShow(){let t=null;try{t=localStorage.getItem(CI)}catch(e){}const d=t?new Date(+t):null,ok=d&&d.toDateString()===new Date().toDateString();$('#ci').innerHTML='<i>'+(ok?'✅':'🕘')+'</i>'+(ok?'เช็คอินแล้ว '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'เช็คอินวันนี้ (ฉันสบายดี)')}
+$('#ci').onclick=()=>{try{localStorage.setItem(CI,Date.now())}catch(e){}ciShow()};ciShow();
+let fw=false,ff=0;
+function onM(e){const g=e.accelerationIncludingGravity;if(!g)return;const m=Math.hypot(g.x||0,g.y||0,g.z||0),t=Date.now();
+ if(m<3)ff=t;else if(m>28&&ff&&t-ff<1500){ff=0;if(!$('#ov').classList.contains('on')){if(navigator.vibrate)navigator.vibrate([300,100,300]);$('#fall').click()}}}
+$('#fw').onclick=async()=>{const b=$('#fw');
+ if(fw){window.removeEventListener('devicemotion',onM);fw=false;b.innerHTML='<i>📡</i>เฝ้าระวังการล้ม: ปิด';return}
+ try{if(typeof DeviceMotionEvent==='undefined')throw 0;if(DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted')throw 0}catch(e){b.innerHTML='<i>⚠️</i>เครื่องนี้ไม่อนุญาตเซ็นเซอร์';return}
+ window.addEventListener('devicemotion',onM);fw=true;try{if(navigator.wakeLock)navigator.wakeLock.request('screen')}catch(e){}b.innerHTML='<i>📡</i>เฝ้าระวังการล้ม: เปิด'};
+$('#dt').textContent=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
+function net(){const o=navigator.onLine,p=$('#on');p.textContent=o?'● ออนไลน์':'● ออฟไลน์';p.classList.toggle('off',!o)}
+addEventListener('online',net);addEventListener('offline',net);net();
+$('#lo').onclick=gate;gate();
+</script>
+</body>
+</html>
